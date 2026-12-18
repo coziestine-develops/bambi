@@ -63,10 +63,32 @@ export default function App() {
     go('bouquet');
   };
 
-  // Attached to the envelope body. The seal sits inside it, so a tap on the
-  // seal bubbles up here too. Only acts while the envelope is waiting.
+  const canOpen = stage === 'envelope' && !busy;
   const openEnvelope = () => {
-    if (stage === 'envelope' && !busy) go('opening');
+    if (canOpen) go('opening');
+  };
+
+  // Keyboard: Enter or Space opens the envelope when it is focused.
+  const onEnvKey = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openEnvelope();
+    }
+  };
+
+  // Desktop only: the envelope tilts toward the mouse pointer.
+  // Touch and pen input skip this so taps never leave the envelope tilted.
+  const onEnvPointerMove = (e) => {
+    if (e.pointerType !== 'mouse' || stage !== 'envelope') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    e.currentTarget.style.setProperty('--rx', `${(-y * 12).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty('--ry', `${(x * 14).toFixed(2)}deg`);
+  };
+  const onEnvPointerLeave = (e) => {
+    e.currentTarget.style.setProperty('--rx', '0deg');
+    e.currentTarget.style.setProperty('--ry', '0deg');
   };
 
   const onBouquet = stage === 'bouquet';
@@ -100,19 +122,21 @@ export default function App() {
         <div className="env-wrap">
           <div
             className={`env${envOpen ? ' open' : ''}${stage === 'envelope' ? ' ready' : ''}`}
+            role="button"
+            tabIndex={stage === 'envelope' ? 0 : -1}
+            aria-label="Open the sealed envelope"
+            aria-disabled={!canOpen}
             onClick={openEnvelope}
+            onKeyDown={onEnvKey}
+            onPointerMove={onEnvPointerMove}
+            onPointerLeave={onEnvPointerLeave}
           >
             <div className="paper" aria-hidden="true" />
             <div className="flap" aria-hidden="true" />
             <div className="pocket" aria-hidden="true" />
-            <button
-              type="button"
-              className="seal"
-              disabled={busy || stage !== 'envelope'}
-              aria-label="Break the heart seal to open the envelope"
-            >
-              <i className="fa-solid fa-heart" aria-hidden="true" />
-            </button>
+            <span className="seal" aria-hidden="true">
+              <i className="fa-solid fa-heart" />
+            </span>
           </div>
         </div>
       </section>
