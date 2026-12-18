@@ -89,6 +89,16 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   position: absolute; inset: 0; border-radius: 10px; transform-style: preserve-3d;
   background: linear-gradient(160deg, var(--navy), var(--deep));
   box-shadow: 0 30px 60px #0009;
+  transition: transform 0.6s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Whole envelope is tappable while it is closed. */
+.env.ready { cursor: pointer; }
+
+/* Desktop: the envelope tilts and lifts toward the pointer on hover. */
+@media (hover: hover) {
+  .env.ready:hover { transform: rotateX(4deg) rotateY(-5deg) translateY(-4px); }
 }
 
 /* Front pocket with a V point at 55% height */
@@ -129,13 +139,21 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   box-shadow: 0 4px 12px #0007;
   transition: transform 0.5s var(--ease-out), opacity 0.4s ease;
 }
+
+/* Gentle pulse on the seal while the envelope waits to be opened. */
+.env.ready .seal { animation: sealPulse 1.8s ease-in-out infinite; }
+@keyframes sealPulse {
+  0%, 100% { box-shadow: 0 4px 12px #0007, 0 0 0 0 rgba(169, 214, 245, 0.55); }
+  50%      { box-shadow: 0 4px 12px #0007, 0 0 0 10px rgba(169, 214, 245, 0); }
+}
+
 /* Keep the seal's gradient on hover and press (beats the generic button hover). */
 .seal, .seal:not(:disabled):hover, .seal:active:not(:disabled) { background: var(--seal); }
 .seal:not(:disabled):hover { transform: translate(-50%, -50%) translateZ(4px) scale(1.06); }
 .seal:active:not(:disabled) { transform: translate(-50%, -50%) translateZ(4px) scale(0.96); }
 .seal.broken {
   transform: translate(-50%, -50%) translateZ(4px) scale(0.4);
-  opacity: 0; pointer-events: none;
+  opacity: 0; pointer-events: none; animation: none;
 }
 
 /* ---------- Letter ---------- */
@@ -147,7 +165,7 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   box-shadow: 0 24px 60px #0009;
   opacity: 0;
 }
-.screen.show .letter-card { animation: rise 1.2s var(--ease-out) 0.2s forwards; }
+.screen.show .letter-card { animation: pop 0.9s var(--ease-out) 0.1s forwards; }
 
 .letter-card p {
   margin: 0.5em 0; color: var(--navy); line-height: 1.6; text-align: left;
@@ -162,6 +180,12 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 @keyframes rise {
   from { opacity: 0; transform: translateY(40px); }
   to   { opacity: 1; transform: none; }
+}
+
+@keyframes pop {
+  0%   { opacity: 0; transform: translateY(60px) scale(0.6) rotateX(12deg); }
+  70%  { opacity: 1; transform: translateY(-6px) scale(1.03) rotateX(0deg); }
+  100% { opacity: 1; transform: none; }
 }
 
 @media (min-width: 768px) {
