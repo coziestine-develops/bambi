@@ -279,11 +279,12 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 
 /* ---------- Tablets and small laptops ---------- */
 @media (min-width: 768px) {
-  --env-w: min(400px, 56vw, calc(50vh * 1.5));
+  :root { --env-w: min(400px, 56vw, calc(50vh * 1.5)); }
 }
 
 /* Desktop and large laptops: bigger envelope and a roomier letter. */
 @media (min-width: 1024px) {
+  :root { --env-w: min(520px, 40vw, calc(62vh * 1.5)); }
   .screen.env-screen { gap: 28px; }
   .letter-card { width: min(680px, 100%); padding: 56px 60px; }
   .letter-card p { font-size: 1.25rem; }
@@ -292,6 +293,7 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 
 /* ---------- Phones ---------- */
 @media (max-width: 480px) {
+  :root { --env-w: min(300px, 80vw, calc(44vh * 1.5)); }
   .screen { gap: 14px; }
   .lede { max-width: 28ch; }
   /* Lighter shadows on phones: large blurs are the main cause of dropped frames. */
