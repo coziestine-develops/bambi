@@ -9,9 +9,17 @@ const NEXT = {
   letter: ['bouquet'],
 };
 
+// Respect the device's reduced-motion setting: skip long waits when animations are off.
+const REDUCED_MOTION =
+  typeof window !== 'undefined' &&
+  !!window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // "opening" covers the full sequence: seal shake and break, flap flip,
-// letter rising out, then the envelope fading away.
-const TIMING = { envelope: 900, opening: 2800, letter: 900, bouquet: 900 };
+// paper pop-up, then the envelope fading away.
+const TIMING = REDUCED_MOTION
+  ? { envelope: 300, opening: 300, letter: 300, bouquet: 300 }
+  : { envelope: 900, opening: 2800, letter: 900, bouquet: 900 };
 
 const WEBGL = (() => {
   try {
@@ -55,8 +63,8 @@ export default function App() {
     go('bouquet');
   };
 
-  // Attached to the envelope body only. The seal button sits inside it,
-  // so a click or Enter key on the seal bubbles up here.
+  // Attached to the envelope body. The seal sits inside it, so a tap on the
+  // seal bubbles up here too. Only acts while the envelope is waiting.
   const openEnvelope = () => {
     if (stage === 'envelope' && !busy) go('opening');
   };
@@ -77,13 +85,17 @@ export default function App() {
           just to remind you how special you are to me.
         </p>
         <div className="foot">
-          <button disabled={busy} onClick={() => go('envelope')}>
+          <button type="button" disabled={busy} onClick={() => go('envelope')}>
             Read my Letter <i className="fa-solid fa-envelope" aria-hidden="true" />
           </button>
         </div>
       </section>
 
-      <section className={`screen${envShown ? ' show' : ''}`} aria-labelledby="envTitle" aria-hidden={!envShown}>
+      <section
+        className={`screen env-screen${envShown ? ' show' : ''}`}
+        aria-labelledby="envTitle"
+        aria-hidden={!envShown}
+      >
         <p id="envTitle" className="lede">Tap the envelope to open it.</p>
         <div className="env-wrap">
           <div
@@ -95,7 +107,7 @@ export default function App() {
             <div className="pocket" aria-hidden="true" />
             <button
               type="button"
-              className={`seal${envOpen ? ' broken' : ''}`}
+              className="seal"
               disabled={busy || stage !== 'envelope'}
               aria-label="Break the heart seal to open the envelope"
             >
@@ -113,7 +125,7 @@ export default function App() {
             {`I'm glad I met you, and I hope this is just the beginning of something beautiful. 💙${from ? `\n— ${from}` : ''}`}
           </p>
         </article>
-        <button disabled={busy} onClick={backToBouquet}>
+        <button type="button" disabled={busy} onClick={backToBouquet}>
           <i className="fa-solid fa-arrow-left" aria-hidden="true" /> Back
         </button>
       </section>
