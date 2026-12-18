@@ -8,7 +8,7 @@ const NEXT = {
   opening: ['letter'],
   letter: ['bouquet'],
 };
-const TIMING = { envelope: 900, opening: 3200, letter: 900, bouquet: 900 };
+const TIMING = { envelope: 900, opening: 2200, letter: 900, bouquet: 900 };
 
 const WEBGL = (() => {
   try {
@@ -52,6 +52,11 @@ export default function App() {
     go('bouquet');
   };
 
+  const openEnvelope = (e) => {
+    e?.stopPropagation();
+    go('opening');
+  };
+
   const onBouquet = stage === 'bouquet';
   const envShown = stage === 'envelope' || stage === 'opening';
   const envOpen = stage === 'opening' || stage === 'letter';
@@ -75,16 +80,19 @@ export default function App() {
       </section>
 
       <section className={`screen${envShown ? ' show' : ''}`} aria-labelledby="envTitle" aria-hidden={!envShown}>
-        <p id="envTitle" className="lede">Open the sealed envelope.</p>
+        <p id="envTitle" className="lede">Tap the envelope to open it.</p>
         <div className="env-wrap">
-          <div className={`env${envOpen ? ' open' : ''}`}>
+          <div
+            className={`env${envOpen ? ' open' : ''}${stage === 'envelope' ? ' ready' : ''}`}
+            onClick={openEnvelope}
+          >
             <div className="paper" aria-hidden="true" />
             <div className="flap" aria-hidden="true" />
             <button
               className={`seal${envOpen ? ' broken' : ''}`}
               disabled={busy || stage !== 'envelope'}
               aria-label="Break the heart seal to open the envelope"
-              onClick={() => go('opening')}
+              onClick={openEnvelope}
             >
               <i className="fa-solid fa-heart" aria-hidden="true" />
             </button>
