@@ -27,11 +27,11 @@ body {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0;
   width: 100%; height: 100%; touch-action: none;
   opacity: 0; visibility: hidden;
-  transition: opacity 0.9s ease, visibility 0.9s;
+  transition: opacity 0.9s var(--ease-out), visibility 0.9s;
 }
 .scene.show { opacity: 1; visibility: visible; }
 
-/* Screens stay mounted so they can fade. */
+/* Screens stay mounted so they can fade. Only opacity is animated here. */
 .screen {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0;
   display: flex; flex-direction: column; align-items: center;
@@ -43,7 +43,7 @@ body {
   overflow-y: auto; -webkit-overflow-scrolling: touch;
   text-align: center; pointer-events: none;
   opacity: 0; visibility: hidden;
-  transition: opacity 0.8s ease, visibility 0.8s;
+  transition: opacity 0.8s var(--ease-out), visibility 0.8s;
 }
 .screen.show { opacity: 1; visibility: visible; }
 .screen.show > * { pointer-events: auto; }
@@ -78,25 +78,25 @@ button {
   color: var(--deep); cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   -webkit-user-select: none; user-select: none;
-  transition: transform 0.25s var(--ease-out), background 0.25s ease, opacity 0.3s ease;
+  transition: transform 0.25s var(--ease-out), background-color 0.25s ease, opacity 0.3s ease;
 }
 button:active:not(:disabled) { transform: scale(0.97); }
 button:disabled { opacity: 0.6; cursor: default; }
 button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 .foot button { width: min(300px, 86vw); }
 
-/* Hover styles only on devices that truly hover (avoids sticky hover after a tap). */
+/* Hover styles only on devices with a real pointer (avoids sticky hover after a tap). */
 @media (hover: hover) {
   button:not(:disabled):hover { background: var(--ice); }
 }
 
 /* ---------- Envelope ----------
    Structure (back to front):
-   .env     envelope body
+   .env     envelope body; tilts toward the mouse on desktop via --rx / --ry
    .paper   white letter sheet, pops up out of the envelope on open
    .pocket  front panel with a V cut-out (covers the letter's lower part)
    .flap    top flap, hinged at its top edge; flips to the back when open
-   .seal    heart seal on the flap's point
+   .seal    heart seal on the flap's point (decorative; the envelope is the control)
 
    Opening sequence (driven by the .open class):
    0.0s  seal shakes, then breaks
@@ -105,8 +105,7 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
    2.8s  envelope fades, the letter card rises from the same sheet
 */
 
-/* The wrapper keeps a 3:2 shape using padding, which works on every browser
-   (aspect-ratio is missing on older iOS/Android). */
+/* 3:2 shape with padding, which works on every browser (aspect-ratio is missing on older ones). */
 .env-wrap {
   position: relative;
   width: min(340px, 74vw);
@@ -123,17 +122,23 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   -webkit-transform-style: preserve-3d; transform-style: preserve-3d;
   background: linear-gradient(160deg, #1b4f7c, var(--deep));
   box-shadow: 0 30px 60px #0009, inset 0 0 0 1px rgba(169, 214, 245, 0.18);
-  transition: transform 0.6s var(--ease-out);
+  --rx: 0deg; --ry: 0deg;
+  -webkit-transform: rotateX(var(--rx)) rotateY(var(--ry)) translate3d(0, 0, 0);
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translate3d(0, 0, 0);
+  transition: transform 0.5s var(--ease-out);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   cursor: default;
+  outline: none;
 }
 
+/* While waiting: pointer cursor and a visible focus ring for keyboards. */
 .env.ready { cursor: pointer; }
+.env.ready:focus-visible { outline: 2px solid var(--sky); outline-offset: 8px; }
 
-/* Desktop: the envelope tilts and lifts toward the pointer on hover. */
+/* Desktop: quick, smooth tracking of the mouse. */
 @media (hover: hover) {
-  .env.ready:hover { transform: rotateX(4deg) rotateY(-5deg) translateY(-4px); }
+  .env.ready:hover { transition: transform 0.2s linear; }
 }
 
 /* Front pocket: V-shaped panel over the lower part of the letter. */
@@ -143,7 +148,8 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   background: linear-gradient(165deg, #1f5d8f 0%, var(--ocean) 45%, var(--navy) 100%);
   -webkit-clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
   clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
-  -webkit-transform: translateZ(3px); transform: translateZ(3px);
+  -webkit-transform: translate3d(0, 0, 3px); transform: translate3d(0, 0, 3px);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
   box-shadow: inset 0 1px 0 rgba(169, 214, 245, 0.25);
 }
 
@@ -155,18 +161,18 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   box-shadow: inset 0 0 0 5px var(--pearl), inset 0 0 0 6px rgba(91, 155, 213, 0.6),
               0 10px 24px #0005;
   opacity: 0;
-  -webkit-transform: translateZ(1px) translateY(0) scale(0.85);
-  transform: translateZ(1px) translateY(0) scale(0.85);
+  -webkit-transform: translate3d(0, 0, 1px) scale(0.85); transform: translate3d(0, 0, 1px) scale(0.85);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
   will-change: transform, opacity;
 }
 .env.open .paper {
   animation: paperPop 1.2s var(--ease-out) 1.1s both;
 }
 @keyframes paperPop {
-  0%   { opacity: 0; transform: translateZ(1px) translateY(0) scale(0.85); }
-  25%  { opacity: 1; transform: translateZ(1px) translateY(-12%) scale(0.95); }
-  70%  { opacity: 1; transform: translateZ(1px) translateY(-78%) scale(1.06); }
-  100% { opacity: 1; transform: translateZ(1px) translateY(-70%) scale(1); }
+  0%   { opacity: 0; transform: translate3d(0, 0, 1px) scale(0.85); }
+  25%  { opacity: 1; transform: translate3d(0, -12%, 1px) scale(0.95); }
+  70%  { opacity: 1; transform: translate3d(0, -78%, 1px) scale(1.06); }
+  100% { opacity: 1; transform: translate3d(0, -70%, 1px) scale(1); }
 }
 
 /* Top flap: hinged at its top edge. Closed, it covers the paper.
@@ -177,59 +183,62 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   -webkit-clip-path: polygon(0 0, 100% 0, 50% 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   -webkit-transform-origin: top center; transform-origin: top center;
-  -webkit-transform: translateZ(4px) rotateX(0deg); transform: translateZ(4px) rotateX(0deg);
+  -webkit-transform: translate3d(0, 0, 4px) rotateX(0deg);
+  transform: translate3d(0, 0, 4px) rotateX(0deg);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
   transition: transform 0.9s var(--ease-in-out);
   will-change: transform;
 }
 .env.open .flap {
-  -webkit-transform: translateZ(0px) rotateX(180deg); transform: translateZ(0px) rotateX(180deg);
+  -webkit-transform: translate3d(0, 0, 0) rotateX(180deg);
+  transform: translate3d(0, 0, 0) rotateX(180deg);
   transition: transform 0.9s var(--ease-in-out) 0.3s;
 }
 
-/* Heart seal. */
+/* Heart seal (a span, not a button, so the envelope is the only tab stop). */
 .seal {
   position: absolute; left: 50%; top: 55%;
-  -webkit-transform: translate(-50%, -50%) translateZ(5px);
-  transform: translate(-50%, -50%) translateZ(5px);
-  width: 58px; height: 58px; min-height: 58px; min-width: 58px;
-  padding: 0; border: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-transform: translate3d(-50%, -50%, 5px);
+  transform: translate3d(-50%, -50%, 5px);
+  width: 58px; height: 58px;
+  border-radius: 50%;
   background: var(--seal); color: var(--pearl); font-size: 1.4rem; line-height: 1;
   box-shadow: 0 4px 12px #0007;
-  transition: transform 0.5s var(--ease-out), opacity 0.4s ease;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.4s var(--ease-out), opacity 0.4s ease;
 }
 
-/* Gentle pulse while waiting to be opened. */
+/* Gentle pulse while waiting to be opened (animates shadow only on this small element). */
 .env.ready .seal { animation: sealPulse 1.8s ease-in-out infinite; }
 @keyframes sealPulse {
   0%, 100% { box-shadow: 0 4px 12px #0007, 0 0 0 0 rgba(169, 214, 245, 0.55); }
   50%      { box-shadow: 0 4px 12px #0007, 0 0 0 10px rgba(169, 214, 245, 0); }
 }
 
-/* Press feedback on touch and mouse. Hover scaling only on real hover devices. */
-.seal, .seal:disabled, .seal:active:not(:disabled) { background: var(--seal); }
-.seal:active:not(:disabled) {
-  -webkit-transform: translate(-50%, -50%) translateZ(5px) scale(0.96);
-  transform: translate(-50%, -50%) translateZ(5px) scale(0.96);
+/* Press and hover feedback on the seal. */
+.env.ready:active .seal {
+  -webkit-transform: translate3d(-50%, -50%, 5px) scale(0.96);
+  transform: translate3d(-50%, -50%, 5px) scale(0.96);
 }
 @media (hover: hover) {
-  .seal:not(:disabled):hover {
-    background: var(--seal);
-    -webkit-transform: translate(-50%, -50%) translateZ(5px) scale(1.06);
-    transform: translate(-50%, -50%) translateZ(5px) scale(1.06);
+  .env.ready:hover .seal {
+    -webkit-transform: translate3d(-50%, -50%, 5px) scale(1.06);
+    transform: translate3d(-50%, -50%, 5px) scale(1.06);
   }
 }
 
 /* Opening: the seal shakes, then breaks apart. */
 .env.open .seal {
-  pointer-events: none;
   animation: sealBreak 0.6s ease-in forwards;
 }
 @keyframes sealBreak {
-  0%   { transform: translate(-50%, -50%) translateZ(5px) rotate(0deg) scale(1); opacity: 1; }
-  20%  { transform: translate(-50%, -50%) translateZ(5px) rotate(-10deg) scale(1.05); }
-  40%  { transform: translate(-50%, -50%) translateZ(5px) rotate(9deg) scale(1.08); }
-  60%  { transform: translate(-50%, -50%) translateZ(5px) rotate(-6deg) scale(1.1); }
-  100% { transform: translate(-50%, -50%) translateZ(5px) rotate(0deg) scale(0.2); opacity: 0; }
+  0%   { transform: translate3d(-50%, -50%, 5px) rotate(0deg) scale(1); opacity: 1; }
+  20%  { transform: translate3d(-50%, -50%, 5px) rotate(-10deg) scale(1.05); }
+  40%  { transform: translate3d(-50%, -50%, 5px) rotate(9deg) scale(1.08); }
+  60%  { transform: translate3d(-50%, -50%, 5px) rotate(-6deg) scale(1.1); }
+  100% { transform: translate3d(-50%, -50%, 5px) rotate(0deg) scale(0.2); opacity: 0; }
 }
 
 /* ---------- Letter ---------- */
@@ -241,6 +250,7 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   outline: 8px solid rgba(22, 78, 120, 0.35); outline-offset: -14px;
   box-shadow: 0 24px 60px #0009;
   opacity: 0;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
 
 /* Letter card rises from the paper once the envelope has faded. */
@@ -259,13 +269,24 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 .letter-card .sign { white-space: pre-line; margin-top: 1em; }
 
 @keyframes paperRise {
-  0%   { opacity: 0; transform: translateY(40px) scale(0.9); }
-  70%  { opacity: 1; transform: translateY(-6px) scale(1.02); }
-  100% { opacity: 1; transform: none; }
+  0%   { opacity: 0; transform: translate3d(0, 40px, 0) scale(0.9); }
+  70%  { opacity: 1; transform: translate3d(0, -6px, 0) scale(1.02); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
+/* ---------- Tablets and laptops ---------- */
 @media (min-width: 768px) {
   .letter-card { width: min(600px, 100%); }
+  .env-wrap { width: min(400px, 56vw); width: min(400px, 56vw, calc(50vh * 1.5)); }
+}
+
+/* Desktop and large laptops: bigger envelope and a roomier letter. */
+@media (min-width: 1024px) {
+  .screen.env-screen { gap: 28px; }
+  .env-wrap { width: min(460px, 36vw, calc(56vh * 1.5)); }
+  .letter-card { width: min(680px, 100%); padding: 56px 60px; }
+  .letter-card p { font-size: 1.25rem; }
+  .letter-card .greet, .letter-card .sign { font-size: 2rem; }
 }
 
 /* ---------- Phones ---------- */
@@ -276,7 +297,10 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
     width: min(300px, 80vw);
     width: min(300px, 80vw, calc(44vh * 1.5));
   }
-  .letter-card { padding: 22px 20px; outline-offset: -10px; outline-width: 6px; }
+  /* Lighter shadows on phones: large blurs are the main cause of dropped frames. */
+  .env { box-shadow: 0 16px 28px #0006, inset 0 0 0 1px rgba(169, 214, 245, 0.18); }
+  .paper { box-shadow: inset 0 0 0 5px var(--pearl), inset 0 0 0 6px rgba(91, 155, 213, 0.6), 0 6px 14px #0004; }
+  .letter-card { padding: 22px 20px; outline-offset: -10px; outline-width: 6px; box-shadow: 0 12px 28px #0007; }
   .letter-card p { font-size: 1rem; line-height: 1.55; }
   .letter-card .greet, .letter-card .sign { font-size: 1.5rem; }
 }
@@ -302,8 +326,7 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
-  .screen, .scene { transition: none; }
   .letter-card { opacity: 1; }
-  .env.open .paper { opacity: 1; transform: translateZ(1px) translateY(-70%); }
+  .env.open .paper { opacity: 1; transform: translate3d(0, -70%, 1px) scale(1); }
   .env.open .seal { opacity: 0; }
 }
