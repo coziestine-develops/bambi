@@ -5,6 +5,8 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --pad: clamp(16px, 4vw, 40px);
   --seal: radial-gradient(circle at 35% 30%, #4c667c, var(--soft) 45%, var(--ocean));
+  /* Envelope width. Height is always two-thirds of this, so the shape stays 3:2. */
+  --env-w: min(340px, 74vw, calc(44vh * 1.5));
 }
 
 * { box-sizing: border-box; }
@@ -105,13 +107,14 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
    2.8s  envelope fades, the letter card rises from the same sheet
 */
 
-/* 3:2 shape with padding, which works on every browser (aspect-ratio is missing on older ones). */
+/* Width comes from --env-w; height is two-thirds of the width (3:2 shape).
+   Using a real height instead of percentage padding keeps the shape correct
+   on every screen size. */
 .env-wrap {
   position: relative;
-  width: min(340px, 74vw);
-  width: min(340px, 74vw, calc(44vh * 1.5));
-  height: 0;
-  padding-bottom: 66.66%;
+  flex-shrink: 0;
+  width: var(--env-w);
+  height: calc(var(--env-w) * 2 / 3);
   -webkit-perspective: 1100px; perspective: 1100px;
   perspective-origin: 50% 40%;
 }
@@ -274,16 +277,14 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* ---------- Tablets and laptops ---------- */
+/* ---------- Tablets and small laptops ---------- */
 @media (min-width: 768px) {
-  .letter-card { width: min(600px, 100%); }
-  .env-wrap { width: min(400px, 56vw); width: min(400px, 56vw, calc(50vh * 1.5)); }
+  --env-w: min(400px, 56vw, calc(50vh * 1.5));
 }
 
 /* Desktop and large laptops: bigger envelope and a roomier letter. */
 @media (min-width: 1024px) {
   .screen.env-screen { gap: 28px; }
-  .env-wrap { width: min(460px, 36vw, calc(56vh * 1.5)); }
   .letter-card { width: min(680px, 100%); padding: 56px 60px; }
   .letter-card p { font-size: 1.25rem; }
   .letter-card .greet, .letter-card .sign { font-size: 2rem; }
@@ -293,10 +294,6 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 @media (max-width: 480px) {
   .screen { gap: 14px; }
   .lede { max-width: 28ch; }
-  .env-wrap {
-    width: min(300px, 80vw);
-    width: min(300px, 80vw, calc(44vh * 1.5));
-  }
   /* Lighter shadows on phones: large blurs are the main cause of dropped frames. */
   .env { box-shadow: 0 16px 28px #0006, inset 0 0 0 1px rgba(169, 214, 245, 0.18); }
   .paper { box-shadow: inset 0 0 0 5px var(--pearl), inset 0 0 0 6px rgba(91, 155, 213, 0.6), 0 6px 14px #0004; }
@@ -311,10 +308,6 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   h1 { font-size: 2rem; }
   .foot { flex-direction: row; gap: 12px; padding-top: 6px; }
   .foot button { width: auto; }
-  .env-wrap {
-    width: min(280px, 70vh);
-    width: min(280px, calc(70vh * 1.5));
-  }
   .letter-card { padding: 18px 26px; }
   .letter-card p { margin: 0.25em 0; line-height: 1.45; }
 }
