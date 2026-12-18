@@ -8,7 +8,10 @@ const NEXT = {
   opening: ['letter'],
   letter: ['bouquet'],
 };
-const TIMING = { envelope: 900, opening: 2200, letter: 900, bouquet: 900 };
+
+// "opening" covers the full sequence: seal shake and break, flap flip,
+// letter rising out, then the envelope fading away.
+const TIMING = { envelope: 900, opening: 2800, letter: 900, bouquet: 900 };
 
 const WEBGL = (() => {
   try {
@@ -52,14 +55,15 @@ export default function App() {
     go('bouquet');
   };
 
-  const openEnvelope = (e) => {
-    e?.stopPropagation();
-    go('opening');
+  // Attached to the envelope body only. The seal button sits inside it,
+  // so a click or Enter key on the seal bubbles up here.
+  const openEnvelope = () => {
+    if (stage === 'envelope' && !busy) go('opening');
   };
 
   const onBouquet = stage === 'bouquet';
   const envShown = stage === 'envelope' || stage === 'opening';
-  const envOpen = stage === 'opening' || stage === 'letter';
+  const envOpen = stage === 'opening';
   const onLetter = stage === 'letter';
 
   return (
@@ -88,11 +92,12 @@ export default function App() {
           >
             <div className="paper" aria-hidden="true" />
             <div className="flap" aria-hidden="true" />
+            <div className="pocket" aria-hidden="true" />
             <button
+              type="button"
               className={`seal${envOpen ? ' broken' : ''}`}
               disabled={busy || stage !== 'envelope'}
               aria-label="Break the heart seal to open the envelope"
-              onClick={openEnvelope}
             >
               <i className="fa-solid fa-heart" aria-hidden="true" />
             </button>
