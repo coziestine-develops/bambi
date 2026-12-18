@@ -82,16 +82,16 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 /* ---------- Envelope ----------
    Structure (back to front):
    .env     envelope body
-   .paper   letter, rises out of the envelope on open
-   .pocket  front panel with a V cut-out
-   .flap    top flap, hinged at its top edge
+   .pocket  front panel with a V cut-out (covers the letter's lower part)
+   .paper   letter, rises out of the envelope on open (sits above the body, below the pocket)
+   .flap    top flap, hinged at its top edge; flips to the back when open
    .seal    heart seal on the flap's point
 
    Opening sequence (driven by the .open class):
    0.0s  seal shakes, then breaks
-   0.4s  flap flips up
+   0.3s  flap flips up and back, behind the letter
    1.2s  letter slides up out of the envelope
-   2.4s  envelope fades away (screen fade), letter card pops in
+   2.4s  envelope fades away, letter card pops in
 */
 .env-wrap {
   perspective: 1100px; perspective-origin: 50% 40%; position: relative;
@@ -114,7 +114,16 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
   .env.ready:hover { transform: rotateX(4deg) rotateY(-5deg) translateY(-4px); }
 }
 
-/* Letter inside the envelope. */
+/* Front pocket: V-shaped panel over the lower part of the letter. */
+.pocket {
+  position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
+  background: linear-gradient(165deg, #1f5d8f 0%, var(--ocean) 45%, var(--navy) 100%);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  transform: translateZ(3px);
+  box-shadow: inset 0 1px 0 rgba(169, 214, 245, 0.25);
+}
+
+/* Letter: sits between the body and the pocket, then rises above the envelope. */
 .paper {
   position: absolute; left: 7%; right: 7%; top: 9%; height: 80%;
   border-radius: 4px;
@@ -125,36 +134,30 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 }
 .env.open .paper {
   opacity: 1;
-  transform: translateZ(1px) translateY(-62%);
+  transform: translateZ(1px) translateY(-70%);
   transition: transform 1.2s var(--ease-out) 1.2s, opacity 0.4s ease 1.2s;
 }
 
-/* Front pocket: V-shaped panel over the lower part of the letter. */
-.pocket {
-  position: absolute; inset: 0; border-radius: 10px; pointer-events: none;
-  background: linear-gradient(165deg, #1f5d8f 0%, var(--ocean) 45%, var(--navy) 100%);
-  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
-  transform: translateZ(3px);
-  box-shadow: inset 0 1px 0 rgba(169, 214, 245, 0.25);
-}
-
-/* Top flap: hinged at its top edge, flips up when opened. */
+/* Top flap: hinged at its top edge. Closed, it covers the letter.
+   Open, it flips up and back, so it sits behind the rising letter. */
 .flap {
   position: absolute; left: 0; right: 0; top: 0; height: 55%;
   background: linear-gradient(180deg, #2a6aa0 0%, var(--ocean) 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: top center; transform: translateZ(2px) rotateX(0deg);
+  transform-origin: top center;
+  transform: translateZ(4px) rotateX(0deg);
+  transition: transform 0.9s var(--ease-in-out);
   will-change: transform;
 }
 .env.open .flap {
-  transform: translateZ(2px) rotateX(180deg);
-  transition: transform 1s var(--ease-in-out) 0.4s;
+  transform: translateZ(0px) rotateX(180deg);
+  transition: transform 0.9s var(--ease-in-out) 0.3s;
 }
 
 /* Heart seal. */
 .seal {
   position: absolute; left: 50%; top: 55%;
-  transform: translate(-50%, -50%) translateZ(4px);
+  transform: translate(-50%, -50%) translateZ(5px);
   width: 58px; height: 58px; min-height: 58px; min-width: 58px;
   padding: 0; border: 0; border-radius: 50%;
   background: var(--seal); color: var(--pearl); font-size: 1.4rem; line-height: 1;
@@ -171,19 +174,19 @@ button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 
 /* Keep the seal gradient on hover and press (beats the generic button hover). */
 .seal, .seal:not(:disabled):hover, .seal:active:not(:disabled) { background: var(--seal); }
-.seal:not(:disabled):hover { transform: translate(-50%, -50%) translateZ(4px) scale(1.06); }
-.seal:active:not(:disabled) { transform: translate(-50%, -50%) translateZ(4px) scale(0.96); }
+.seal:not(:disabled):hover { transform: translate(-50%, -50%) translateZ(5px) scale(1.06); }
+.seal:active:not(:disabled) { transform: translate(-50%, -50%) translateZ(5px) scale(0.96); }
 
 /* Opening: the seal shakes, then breaks apart. */
 .env.open .seal {
   pointer-events: none; animation: sealBreak 0.6s ease-in forwards;
 }
 @keyframes sealBreak {
-  0%   { transform: translate(-50%, -50%) translateZ(4px) rotate(0deg) scale(1); opacity: 1; }
-  20%  { transform: translate(-50%, -50%) translateZ(4px) rotate(-10deg) scale(1.05); }
-  40%  { transform: translate(-50%, -50%) translateZ(4px) rotate(9deg) scale(1.08); }
-  60%  { transform: translate(-50%, -50%) translateZ(4px) rotate(-6deg) scale(1.1); }
-  100% { transform: translate(-50%, -50%) translateZ(4px) rotate(0deg) scale(0.2); opacity: 0; }
+  0%   { transform: translate(-50%, -50%) translateZ(5px) rotate(0deg) scale(1); opacity: 1; }
+  20%  { transform: translate(-50%, -50%) translateZ(5px) rotate(-10deg) scale(1.05); }
+  40%  { transform: translate(-50%, -50%) translateZ(5px) rotate(9deg) scale(1.08); }
+  60%  { transform: translate(-50%, -50%) translateZ(5px) rotate(-6deg) scale(1.1); }
+  100% { transform: translate(-50%, -50%) translateZ(5px) rotate(0deg) scale(0.2); opacity: 0; }
 }
 
 /* ---------- Letter ---------- */
